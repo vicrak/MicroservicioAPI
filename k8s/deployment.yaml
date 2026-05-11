@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: microservicio-cliente
+  labels:
+    app: microservicio-cliente
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: microservicio-cliente
+  template:
+    metadata:
+      labels:
+        app: microservicio-cliente
+    spec:
+      containers:
+      - name: microservicio-cliente
+        image: microservicio-cliente:latest
+        ports:
+        - containerPort: 8080
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: microservicio-cliente-service
+spec:
+  selector:
+    app: microservicio-cliente
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  type: LoadBalancer

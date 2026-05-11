@@ -1,0 +1,106 @@
+---
+config:
+  layout: elk
+  theme: neo-dark
+title: Diagrama de clases
+---
+classDiagram
+direction TB
+    class Cliente {
+	    +Long id
+	    +String numeroDocumento
+	    +String tipoDocumento
+	    +String nombre
+	    +String apellido
+	    +Integer edad
+	    +Boolean activo
+	    +List~Direccion~ direcciones
+    }
+
+    class Direccion {
+	    +Long id
+	    +String departamento
+	    +String ciudad
+	    +String direccionCompleta
+    }
+
+    class ClienteRepositoryPort {
+	    <<interface>>
+	    +Cliente save(Cliente cliente)
+	    +List~Cliente~ findAll()
+	    +Optional~Cliente~ findById(Long id)
+	    +void deleteById(Long id)
+    }
+
+    class ClienteService {
+	    -ClienteRepositoryPort repository
+	    +Cliente crearCliente(Cliente cliente)
+	    +List~Cliente~ listarTodos()
+	    +Optional~Cliente~ obtenerPorId(Long id)
+	    +Cliente actualizarCliente(Long id, Cliente cliente)
+	    +void eliminar(Long id)
+    }
+
+    class ClientePersistenceAdapter {
+	    -ClienteJpaRepository jpaRepository
+	    +Cliente save(Cliente cliente)
+	    +List~Cliente~ findAll()
+	    +Optional~Cliente~ findById(Long id)
+	    +void deleteById(Long id)
+    }
+
+    class ClienteJpaRepository {
+	    <<interface>>
+	    +ClienteEntity save(ClienteEntity entity)
+	    +List~ClienteEntity~ findAll()
+	    +Optional~ClienteEntity~ findById(Long id)
+	    +void deleteById(Long id)
+    }
+
+    class ClienteMapper {
+	    +Cliente toDomain(ClienteEntity entity)
+	    +ClienteEntity toEntity(Cliente cliente)
+	    +Direccion toDomain(DireccionEntity entity)
+	    +DireccionEntity toEntity(Direccion direccion)
+    }
+
+    class ClienteEntity {
+	    -Long id
+	    -String numeroDocumento
+	    -String tipoDocumento
+	    -String nombre
+	    -String apellido
+	    -Integer edad
+	    -Boolean activo
+	    -List~DireccionEntity~ direcciones
+    }
+
+    class DireccionEntity {
+	    -Long id
+	    -String departamento
+	    -String ciudad
+	    -String direccionCompleta
+    }
+
+    class ClienteController {
+	    -ClienteService clienteService
+	    +ResponseEntity~Cliente~ crear(Cliente cliente)
+	    +ResponseEntity~List~Cliente~~ listar()
+	    +ResponseEntity~Cliente~ obtener(Long id)
+	    +ResponseEntity~Cliente~ actualizar(Long id, Cliente cliente)
+	    +ResponseEntity~void~ eliminar(Long id)
+    }
+
+	<<record>> Cliente
+	<<record>> Direccion
+
+    Cliente "1" *-- "0..*" Direccion
+    ClienteService --> ClienteRepositoryPort : usa
+    ClientePersistenceAdapter ..|> ClienteRepositoryPort : implementa
+    ClientePersistenceAdapter --> ClienteJpaRepository : usa
+    ClientePersistenceAdapter ..> ClienteMapper : usa
+    ClienteMapper ..> ClienteEntity : mapea
+    ClienteMapper ..> DireccionEntity : mapea
+    ClienteJpaRepository ..> ClienteEntity : persiste
+    ClienteEntity "1" *-- "0..*" DireccionEntity
+    ClienteController --> ClienteService : usa
